@@ -4,4 +4,5 @@
 [workspace]
 resolver = "3"
 members = [
+    "advent-of-code/2026/day1/part1",
 ]
