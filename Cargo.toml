@@ -1,0 +1,7 @@
+# Cargo workspace: one member per problem that has a Rust solution.
+# Each member is a problem folder holding Cargo.toml + solution.rs.
+# `python3 scripts/new.py` adds new entries here automatically.
+[workspace]
+resolver = "3"
+members = [
+]

@@ -1,73 +1,61 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with
-code in this repository.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## What this repository is
 
-Algorithmic interview-practice solutions in Python — LeetCode, HackerRank,
-NeetCode, Advent of Code, and similar. One folder per problem:
-`<platform>/<problem-slug>/{solution.py, notes.md}`.
+Algorithmic interview-practice solutions — LeetCode, HackerRank, NeetCode, Advent of Code, and similar. Started in Python; the user now also uses it to **learn Rust** (and possibly other languages later). One folder per problem: `<platform>/<problem-slug>/`, holding `notes.md` plus one `solution.<ext>` per language the problem was solved in (`solution.py`, `solution.rs` + `Cargo.toml`, …). The same problem may be solved in several languages side by side; `input.txt` is shared between them.
 
 ## Review workflow — read before touching any problem folder
 
 This repo has a strict division of labor:
 
-- **The user writes the algorithm and the reasoning behind it.** Claude never
-  authors or rewrites the algorithm, and never edits `solution.py` beyond the
-  initial scaffold (see "Scaffolding a new problem" below).
-- **When asked to review a problem**: read `notes.md` first for the problem
-  statement and the user's intended approach, then read `solution.py`.
-- **Feedback goes in the `## Feedback` section of `notes.md`** — correctness
-  issues, complexity analysis, edge cases, style. Point at what's wrong or
-  suboptimal and why; don't hand over rewritten code or step-by-step
-  pseudocode that amounts to solving it for them.
-- **Claude may update `notes.md` frontmatter** (`status`, `time_complexity`,
-  `space_complexity`, `date`) to reflect the review outcome. The
-  `## My Approach` section is the user's own reasoning — never edit it.
-- The user rewrites `solution.py` based on the feedback; the cycle repeats
-  until the note's `status` is set to `done`.
+- **The user writes the algorithm and the reasoning behind it.** Claude never authors or rewrites the algorithm, and never edits any `solution.<ext>` beyond the initial scaffold (see "Scaffolding a new problem" below).
+- **When asked to review a problem**: read `notes.md` first for the problem statement and the user's intended approach, then read the solution file(s). If the user doesn't say which language, review every `solution.<ext>` present (the `languages` frontmatter lists them).
+- **Feedback goes in the `## Feedback` section of `notes.md`** — correctness issues, complexity analysis, edge cases, style. Point at what's wrong or suboptimal and why; don't hand over rewritten code or step-by-step pseudocode that amounts to solving it for them. When more than one language is present, split feedback into `### Python` / `### Rust` / … subsections. For Rust, the user is *learning the language*: also flag non-idiomatic Rust (ownership/borrowing choices, needless `clone()`/`unwrap()`, iterator vs. index loops, error handling, integer overflow) and explain the *why* — but still without writing the fix for them.
+- **Claude may update `notes.md` frontmatter** (`status`, `languages`, `time_complexity`, `space_complexity`, `date`) to reflect the review outcome. The `## My Approach` section is the user's own reasoning — never edit it.
+- The user rewrites the solution file based on the feedback; the cycle repeats until the note's `status` is set to `done`.
 
 ## Scaffolding a new problem
 
 Claude may set up a brand-new problem folder from a raw problem statement:
 
-- The user drops the statement (+ source URL) into a `raw.md` scratch file
-  inside the problem folder, or pastes it directly into the conversation.
-  `raw.md` is gitignored — it's disposable intake, never committed.
-- Claude creates `solution.py` from `templates/solution_template.py`
-  (empty stub — no logic, ever) and `notes.md` from
-  `templates/notes_template.md`, with frontmatter filled in from what's
-  knowable (`platform`, `url`, `difficulty`/`tags` if stated) and the
-  `## Problem` section rewritten as a clear, condensed restatement of the
-  raw text — this is copy transcribed from the source, not the user's own
-  writing, so reformatting it for clarity is fine.
+- The user drops the statement (+ source URL) into a `raw.md` scratch file inside the problem folder, or pastes it directly into the conversation. `raw.md` is gitignored — it's disposable intake, never committed.
+- The user says which language(s) to set up; if they don't, ask. Run `python3 scripts/new.py <problem-dir> <lang>...` — it copies `templates/notes.md` and each `templates/<lang>/solution.<ext>` stub (empty — no logic, ever), and for Rust also creates the problem's `Cargo.toml` and registers it in the root workspace `Cargo.toml`. It never overwrites existing files, so it is also how a second language gets added to an already-solved problem.
+- Then fill in the header comment of each stub (platform, title, URL) and `notes.md`'s frontmatter from what's knowable (`platform`, `url`, `languages`, `difficulty`/`tags` if stated) and the `## Problem` section rewritten as a clear, condensed restatement of the raw text — this is copy transcribed from the source, not the user's own writing, so reformatting it for clarity is fine.
 - `## My Approach` and `## Feedback` stay empty for the user to fill in.
-- This scaffolding step never touches `solution.py`'s body beyond the
-  template stub, and never writes anything resembling a solution.
+- This scaffolding step never touches a solution file's body beyond the template stub, and never writes anything resembling a solution.
 
-## Shared infrastructure (`templates/`)
+## Shared infrastructure (`templates/`, `scripts/`, root `Cargo.toml`)
 
-`templates/` is shared project infrastructure, not any one problem's
-solution — Claude may write and edit it freely (e.g. the `read_lines`
-input-reading decorator in `templates/solution_template.py`). This does
-**not** extend to a problem's own `solution.py`: Claude never edits it,
-including its I/O boilerplate — even a pure-plumbing fix belongs in
-`## Feedback`, for the user to apply themselves.
+These are shared project infrastructure, not any one problem's solution — Claude may write and edit them freely (e.g. the `read_lines` input helper in `templates/python/solution.py` and `templates/rust/solution.rs`, or adding a language). A problem's own `Cargo.toml` is plumbing generated by `scripts/new.py`, and Claude may fix it. This does **not** extend to a problem's solution file: Claude never edits it, including its I/O boilerplate — even a pure-plumbing fix belongs in `## Feedback`, for the user to apply themselves.
 
 ## Commands
 
-Run a solution: `python <platform>/<problem-slug>/solution.py`
+- Run a solution: `python3 scripts/run.py <problem-dir> [python|rust]` (language optional when only one solution file exists). Direct equivalents: `python3 <problem-dir>/solution.py`, `cargo run --manifest-path <problem-dir>/Cargo.toml`.
+- Scaffold: `python3 scripts/new.py <problem-dir> <lang>...`
+- Rust checks: `cargo clippy --manifest-path <problem-dir>/Cargo.toml` (worth running before a Rust review), `cargo fmt`.
 
 No test runner yet — add one here if/when it's introduced.
+
+## Adding a language
+
+1. `templates/<lang>/solution.<ext>`: an empty stub with an input-reading helper equivalent to `read_lines` (reads `input.txt` from the problem folder).
+2. An entry in `LANGUAGES` in `scripts/languages.py` (file name, aliases, optional extra scaffold step, run command).
+3. Update this file and README.md.
 
 ## Structure
 
 ```
 <platform>/<problem-slug>/
-  solution.py
   notes.md
+  solution.py              # Python, if solved in Python
+  solution.rs, Cargo.toml  # Rust, if solved in Rust (workspace member)
+  input.txt                # gitignored, shared by all languages
 templates/
-  solution_template.py
-  notes_template.md
+  notes.md
+  python/solution.py
+  rust/solution.rs, rust/Cargo.toml
+scripts/                   # new.py, run.py, languages.py
+Cargo.toml                 # Rust workspace listing every Rust problem
 ```

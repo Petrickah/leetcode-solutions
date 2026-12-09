@@ -4,6 +4,7 @@ date: 2026-08-05
 platform: advent-of-code
 url: https://adventofcode.com/2025/day/1
 difficulty:
+languages: [python]
 tags: [simulation, modular-arithmetic]
 time_complexity: O(n)
 space_complexity: O(1)

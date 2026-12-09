@@ -1,2 +1,4 @@
 raw.md
 input.txt
+target/
+__pycache__/
